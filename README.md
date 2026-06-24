@@ -1,16 +1,45 @@
-# React + Vite
+# AURA STUDIO
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Engineer the Void.**
 
-Currently, two official plugins are available:
+A premium e-commerce frontend built to showcase high-end, audiophile-grade audio equipment. The interface focuses on high-performance web graphics, featuring a custom 3D spatial engine, fluid micro-interactions, and a bespoke design system.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🛠 Tech Stack
 
-## React Compiler
+* **Framework:** React + Vite
+* **Styling:** Tailwind CSS
+* **Animations:** Framer Motion
+* **3D Rendering:** Spline (`@splinetool/react-spline`)
+* **State Management:** React Context API (Cart functionality)
+* **Routing:** React Router DOM
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## ✨ Core Features
 
-## Expanding the ESLint configuration
+* **Spatial Hero Section:** Integrates a lightweight WebGL Spline model, optimized with React `Suspense` and `lazy()` to eliminate main-thread blocking and load stutter.
+* **Holographic Projection Engine:** A dynamic UI theming system that allows the user to modulate the global CSS accent colors (Obsidian Violet, Abyssal Blue, etc.) in real-time.
+* **Cinematic Routing & Reveal:** Utilizes Framer Motion's `useInView` and `useScroll` for hardware-accelerated scroll animations, staggered bento grids, and custom easing curves.
+* **Global Cart State:** Implements a stable Context API architecture to handle product dispatch and cart memory without re-render infinite loops.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🚀 Local Development
+
+To run this project locally:
+
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/NEOoo3/AURA-STUDIO---web-build.git](https://github.com/NEOoo3/AURA-STUDIO---web-build.git)
+
+  Navigate to the directory:
+
+Bash
+cd AURA-STUDIO---web-build
+Install dependencies:
+
+Bash
+npm install
+Start the development server:
+
+Bash
+npm run dev
+🌐 Live Preview
+Currently deployed and hosted via Vercel.
+https://aura-studio-indol.vercel.app/
