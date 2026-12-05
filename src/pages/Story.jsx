@@ -22,6 +22,7 @@ function ParallaxImage({ src, alt, className = "" }) {
         style={{ y, scale: 1.16 }}
         src={src}
         alt={alt}
+        decoding="async"
         className="w-full h-full object-cover"
       />
     </div>
@@ -60,13 +61,11 @@ function FadeIn({ children, className = "", delay = 0, direction = "up" }) {
       opacity: 0,
       y: direction === "up" ? 24 : direction === "down" ? -24 : 0,
       x: direction === "left" ? 24 : direction === "right" ? -24 : 0,
-      filter: "blur(4px)",
     },
     visible: {
       opacity: 1,
       y: 0,
       x: 0,
-      filter: "blur(0px)",
       transition: { duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] },
     },
   };
@@ -259,19 +258,19 @@ const FOUNDERS = [
     name: "MIRA SATO",
     role: "ACOUSTIC ARCHITECT",
     bio: "Former principal researcher, NHK Science & Technology Research Laboratories. 14 patents in planar magnetic driver topology.",
-    image: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=600&q=85",
+    image: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=600&q=75&auto=format&fit=crop",
   },
   {
     name: "KAI BECKER",
     role: "MATERIALS ENGINEER",
     bio: "PhD, Materials Science, ETH Zürich. Pioneered the sub-micron diaphragm deposition process at the core of every AURA driver.",
-    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&q=85",
+    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&q=75&auto=format&fit=crop",
   },
   {
     name: "YUNA PARK",
     role: "PSYCHOACOUSTICS LEAD",
     bio: "Spent six years mapping perceptual thresholds at the Max Planck Institute for Empirical Aesthetics. Defines what 'perfect' sounds like.",
-    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&q=85",
+    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&q=75&auto=format&fit=crop",
   },
 ];
 
@@ -295,6 +294,8 @@ function FoundersSection() {
                 <motion.img
                   src={f.image}
                   alt={f.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-void via-transparent to-transparent" />
@@ -336,8 +337,10 @@ function EditorialSection() {
       >
         <div className="relative aspect-[16/7] rounded-3xl overflow-hidden">
           <img
-            src="https://images.unsplash.com/photo-1524103416206-a67f05a8154b?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            src="https://images.unsplash.com/photo-1524103416206-a67f05a8154b?w=1170&q=75&auto=format&fit=crop"
             alt="AURA Studio laboratory"
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
           />
           {/* Overlay text */}
@@ -424,8 +427,11 @@ function StoryCTA() {
         <motion.div
           animate={{ scale: [1, 1.3, 1], opacity: [0.04, 0.1, 0.04] }}
           transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          className="w-[800px] h-[800px] rounded-full bg-violet-600"
-          style={{ filter: "blur(100px)" }}
+          className="w-[800px] h-[800px] rounded-full"
+          style={{
+            background: "radial-gradient(circle, rgba(124,58,237,1) 0%, rgba(124,58,237,0.35) 35%, transparent 68%)",
+            willChange: "transform, opacity",
+          }}
         />
       </div>
 
@@ -516,7 +522,7 @@ export default function Story() {
       {/* Hero image */}
       <div className="max-w-screen-xl mx-auto px-8 md:px-16 mb-8">
         <ParallaxImage
-          src="https://images.unsplash.com/photo-1611607546163-86e495caac68?q=80&w=1308&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+          src="https://images.unsplash.com/photo-1611607546163-86e495caac68?w=1308&q=75&auto=format&fit=crop"
           alt="AURA Studio workbench"
           className="aspect-[16/8] rounded-3xl"
         />
