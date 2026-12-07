@@ -95,11 +95,9 @@ function HeroSection({ glowColor }) {
         className="absolute inset-0 flex flex-col justify-center items-center pb-24 px-8 md:px-16 w-full pointer-events-none z-10"
       >
         <div className="overflow-hidden flex flex-col items-center">
-          <motion.h1
-            className="font-display text-[clamp(80px,20vw,280px)] leading-[0.8] tracking-tighter text-white uppercase select-none text-center"
-            initial={{ y: 120 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          <h1
+            className="intro-rise font-display text-[clamp(80px,20vw,280px)] leading-[0.8] tracking-tighter text-white uppercase select-none text-center"
+            style={{ "--d": "0.2s" }}
           >
             <span className="block drop-shadow-2xl">ENGINEER</span>
             <span
@@ -111,7 +109,7 @@ function HeroSection({ glowColor }) {
             >
               THE VOID
             </span>
-          </motion.h1>
+          </h1>
         </div>
       </motion.div>
 
@@ -124,17 +122,17 @@ function HeroSection({ glowColor }) {
       </motion.div>
 
       <div className="relative z-30 flex flex-col justify-between min-h-screen pb-12 pt-32 px-8 md:px-16 max-w-screen-xl mx-auto w-full pointer-events-none">
-        <FadeIn delay={0.6} direction="left">
+        <div className="intro-fade-up" style={{ "--d": "0.6s" }}>
           <div className="flex items-center gap-4">
             <div className="w-8 h-px bg-violet-500" />
             <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40">
               AURA STUDIO NOVA PRO
             </span>
           </div>
-        </FadeIn>
+        </div>
 
-        <FadeIn delay={0.9} direction="up">
-          <div className="flex flex-col md:flex-row md:items-end gap-6 mt-auto pointer-events-auto">
+        <div className="intro-fade-up mt-auto" style={{ "--d": "0.9s" }}>
+          <div className="flex flex-col md:flex-row md:items-end gap-6 pointer-events-auto">
             <p className="font-sans text-sm text-white/60 max-w-xs leading-relaxed font-light drop-shadow-md">
               Transducers engineered at the intersection of aerospace grade material science
               and psychoacoustic research. For those who hear the difference.
@@ -167,24 +165,19 @@ function HeroSection({ glowColor }) {
               </Link>
             </div>
           </div>
-        </FadeIn>
+        </div>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-3 pointer-events-none"
+      {/* Hidden on phones, where it sat on top of the CTA */}
+      <div
+        className="intro-fade absolute bottom-8 left-1/2 -translate-x-1/2 z-30 hidden md:flex flex-col items-center gap-3 pointer-events-none"
+        style={{ "--d": "1.5s" }}
       >
         <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/20">
           SCROLL
         </span>
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          className="w-px h-10 bg-gradient-to-b from-white/20 to-transparent"
-        />
-      </motion.div>
+        <div className="scroll-cue w-px h-10 bg-gradient-to-b from-white/20 to-transparent" />
+      </div>
     </section>
   );
 }
@@ -282,7 +275,7 @@ function trackSpotlight(e) {
 // === Section: Category Bento ===
 function CategoryBento() {
   return (
-    <section className="max-w-screen-xl mx-auto px-8 md:px-16 py-24">
+    <section className="cv-auto max-w-screen-xl mx-auto px-8 md:px-16 py-24">
       <FadeIn delay={0} direction="up">
         <div className="mb-12">
           <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/30 mb-3">
@@ -376,7 +369,7 @@ function FeaturedSection({ glowColor }) {
   };
 
   return (
-    <section ref={ref} className="max-w-screen-xl mx-auto px-8 md:px-16 py-24 overflow-hidden">
+    <section ref={ref} className="cv-auto max-w-screen-xl mx-auto px-8 md:px-16 py-24 overflow-hidden">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
         
         <FadeIn delay={0} direction="left">
@@ -523,7 +516,7 @@ function CountUp({ value, className, style }) {
 
 function MetricsStrip({ glowColor }) {
   return (
-    <section className="max-w-screen-xl mx-auto px-8 md:px-16 py-16 border-y border-white/6">
+    <section className="cv-auto max-w-screen-xl mx-auto px-8 md:px-16 py-16 border-y border-white/6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
         {METRICS.map((m, i) => (
           <FadeIn key={m.label} delay={i * 0.1} direction="up">
@@ -568,7 +561,7 @@ export default function Home() {
       <MetricsStrip glowColor={glowColor} />
       <FeaturedSection glowColor={glowColor} />
 
-      <footer className="max-w-screen-xl mx-auto px-8 md:px-16 py-16 mt-16 border-t border-white/6">
+      <footer className="cv-auto max-w-screen-xl mx-auto px-8 md:px-16 py-16 mt-16 border-t border-white/6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <p className="font-display text-4xl tracking-tighter text-white">AURA STUDIO</p>

@@ -197,11 +197,9 @@ export default function Navbar() {
 
   return (
     <>
-      <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed top-0 left-0 right-0 z-30 px-6 py-4"
+      <header
+        className="intro-drop fixed top-0 left-0 right-0 z-30 px-6 py-4"
+        style={{ "--d": "0.2s" }}
       >
         <nav
           className={`nav-shell ${scrolled ? "is-scrolled" : ""} max-w-screen-xl mx-auto flex items-center justify-between rounded-2xl px-6 py-3 border`}
@@ -281,7 +279,7 @@ export default function Navbar() {
             </AnimatePresence>
           </motion.button>
         </nav>
-      </motion.header>
+      </header>
 
       <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </>

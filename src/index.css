@@ -102,9 +102,18 @@ body {
    nothing animates width/height/box-shadow (which would repaint). */
 .cursor-ring,
 .cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 0;
   height: 0;
+  z-index: 9999;
+  pointer-events: none;
+  /* Own compositor layer; isolated so moving it never triggers layout/paint
+     anywhere else on the page. */
   will-change: transform;
+  contain: layout style;
+  transform: translate3d(-100px, -100px, 0);
 }
 .cursor-ring::before,
 .cursor-dot::before {
@@ -175,19 +184,69 @@ body {
   z-index: 0;
 }
 
-/* Hero loader: three expanding aura rings (transform/opacity only) */
+/* ── Intro choreography ─────────────────────────────────────────────────────
+   Pure CSS transform/opacity keyframes. The browser runs these on the
+   compositor thread, so they keep moving even while the main thread is busy
+   (e.g. while the 3D scene is being built). */
+@keyframes intro-rise {
+  from { transform: translate3d(0, 110%, 0); }
+  to { transform: none; }
+}
+@keyframes intro-fade-up {
+  from { opacity: 0; transform: translate3d(0, 20px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes intro-drop {
+  from { opacity: 0; transform: translate3d(0, -80px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes intro-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.intro-rise,
+.intro-fade-up,
+.intro-drop,
+.intro-fade {
+  animation-duration: 1s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+  animation-delay: var(--d, 0s);
+}
+.intro-rise { animation-name: intro-rise; }
+.intro-fade-up { animation-name: intro-fade-up; animation-duration: 0.9s; }
+.intro-drop { animation-name: intro-drop; animation-duration: 0.8s; }
+.intro-fade { animation-name: intro-fade; animation-duration: 0.8s; }
+
+@keyframes scroll-cue {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 8px, 0); }
+}
+.scroll-cue { animation: scroll-cue 1.6s ease-in-out infinite; }
+
+/* ── Hero loader ───────────────────────────────────────────────────────────── */
+.hero-loading {
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-loading.is-done {
+  opacity: 0;
+  transform: scale(1.08);
+  pointer-events: none;
+}
 .hero-loader {
   position: relative;
   width: 180px;
   height: 180px;
 }
+/* Expanding aura rings */
 .hero-loader span {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid rgba(var(--glow-rgb), 0.5);
+  border: 1px solid rgba(var(--glow-rgb), 0.55);
   animation: aura-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   opacity: 0;
+  will-change: transform, opacity;
 }
 .hero-loader span:nth-child(2) { animation-delay: 0.8s; }
 .hero-loader span:nth-child(3) { animation-delay: 1.6s; }
@@ -196,8 +255,40 @@ body {
   30% { opacity: 0.9; }
   100% { transform: scale(1.6); opacity: 0; }
 }
+/* Breathing core */
+.hero-loader i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: rgb(var(--glow-rgb));
+  box-shadow: 0 0 24px 6px rgba(var(--glow-rgb), 0.55);
+  animation: aura-core 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes aura-core {
+  0%, 100% { transform: scale(0.8); opacity: 0.6; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+/* Progress hairline (scaleX is set from JS as bytes arrive) */
+.hero-loader-track {
+  width: 140px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.hero-loader-bar {
+  height: 100%;
+  background: linear-gradient(90deg, rgba(var(--glow-rgb), 0.3), rgb(var(--glow-rgb)));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s linear;
+}
 
-/* Spline reveal: fade + rise once the first frame is rendered */
+/* Spline reveal: fade + rise once the first frames have rendered */
 .hero-scene {
   opacity: 0;
   transform: translate3d(0, 60px, 0) scale(0.96);
@@ -207,6 +298,12 @@ body {
 .hero-scene.is-ready {
   opacity: 1;
   transform: none;
+}
+
+/* Skip rendering work for sections that are far off-screen */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 /* Spotlight that follows the pointer on collection cards */
@@ -230,8 +327,17 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
-  .hero-loader span {
+  .hero-loader span,
+  .hero-loader i,
+  .scroll-cue {
     animation: none;
+  }
+  .intro-rise,
+  .intro-fade-up,
+  .intro-drop,
+  .intro-fade {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
   }
   .hero-scene {
     transition: opacity 0.3s linear;

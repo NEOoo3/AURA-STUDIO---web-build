@@ -3,7 +3,6 @@ import {
   AnimatePresence,
   MotionConfig,
   motion,
-  useMotionValue,
   useScroll,
   useSpring,
 } from "framer-motion";
@@ -75,19 +74,15 @@ function ScrollProgress() {
 }
 
 // === Custom Cursor ===
-// All movement goes through motion values and hover/press state is written
-// straight to the DOM, so moving the mouse never re-renders React.
+// No animation library and no React state: the dot is written straight to the
+// DOM on every pointer event (zero lag), and the ring eases after it in a tiny
+// rAF loop that runs only while it is catching up, then sleeps.
+const RING_FOLLOW = 0.28; // fraction of the gap closed per 60fps frame
+
 function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const ringRef = useRef(null);
   const dotRef = useRef(null);
-
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-  const x = useSpring(cursorX, { damping: 28, stiffness: 300, mass: 0.5 });
-  const y = useSpring(cursorY, { damping: 28, stiffness: 300, mass: 0.5 });
-  const dotX = useSpring(cursorX, { damping: 20, stiffness: 600 });
-  const dotY = useSpring(cursorY, { damping: 20, stiffness: 600 });
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: fine) and (hover: hover)");
@@ -100,18 +95,53 @@ function CustomCursor() {
   useEffect(() => {
     if (!enabled) return;
     const root = document.documentElement;
+    const ring = ringRef.current;
+    const dot = dotRef.current;
     root.classList.add("has-custom-cursor");
 
+    let mx = -100, my = -100; // pointer
+    let rx = -100, ry = -100; // ring
+    let raf = 0;
+    let last = 0;
+    let shown = false;
+
+    const tick = (t) => {
+      // Frame-rate independent easing: same feel at 60, 120 or 144Hz.
+      const dt = last ? Math.min(t - last, 64) : 16.67;
+      last = t;
+      const k = 1 - Math.pow(1 - RING_FOLLOW, dt / 16.67);
+      rx += (mx - rx) * k;
+      ry += (my - ry) * k;
+      if (Math.abs(mx - rx) < 0.1 && Math.abs(my - ry) < 0.1) {
+        rx = mx;
+        ry = my;
+        raf = 0;
+        last = 0;
+      } else {
+        raf = requestAnimationFrame(tick);
+      }
+      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+    };
+
     const setState = (key, on) => {
-      ringRef.current?.classList.toggle(key, on);
-      dotRef.current?.classList.toggle(key, on);
+      ring.classList.toggle(key, on);
+      dot.classList.toggle(key, on);
     };
     const interactive = (t) =>
       t instanceof Element && t.closest("a, button, [data-cursor-hover]");
 
     const move = (e) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
+      mx = e.clientX;
+      my = e.clientY;
+      dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+      if (!shown) {
+        // First move: jump the ring to the pointer instead of flying in from 0,0
+        shown = true;
+        rx = mx;
+        ry = my;
+        setState("is-hidden", false);
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
     };
     const over = (e) => setState("is-hover", !!interactive(e.target));
     const down = () => setState("is-down", true);
@@ -119,37 +149,31 @@ function CustomCursor() {
     const leave = () => setState("is-hidden", true);
     const enter = () => setState("is-hidden", false);
 
+    setState("is-hidden", true);
     window.addEventListener("pointermove", move, { passive: true });
     document.addEventListener("pointerover", over, { passive: true });
     window.addEventListener("pointerdown", down, { passive: true });
     window.addEventListener("pointerup", up, { passive: true });
-    document.documentElement.addEventListener("pointerleave", leave);
-    document.documentElement.addEventListener("pointerenter", enter);
+    root.addEventListener("pointerleave", leave);
+    root.addEventListener("pointerenter", enter);
     return () => {
+      cancelAnimationFrame(raf);
       root.classList.remove("has-custom-cursor");
       window.removeEventListener("pointermove", move);
       document.removeEventListener("pointerover", over);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);
-      document.documentElement.removeEventListener("pointerleave", leave);
-      document.documentElement.removeEventListener("pointerenter", enter);
+      root.removeEventListener("pointerleave", leave);
+      root.removeEventListener("pointerenter", enter);
     };
-  }, [enabled, cursorX, cursorY]);
+  }, [enabled]);
 
   if (!enabled) return null;
 
   return (
     <>
-      <motion.div
-        ref={ringRef}
-        style={{ x, y }}
-        className="cursor-ring fixed top-0 left-0 pointer-events-none z-[9999]"
-      />
-      <motion.div
-        ref={dotRef}
-        style={{ x: dotX, y: dotY }}
-        className="cursor-dot fixed top-0 left-0 pointer-events-none z-[9999]"
-      />
+      <div ref={ringRef} aria-hidden className="cursor-ring" />
+      <div ref={dotRef} aria-hidden className="cursor-dot" />
     </>
   );
 }
@@ -178,7 +202,9 @@ function RouteFallback() {
 function AnimatedRoutes() {
   const location = useLocation();
   return (
-    <AnimatePresence mode="wait">
+    // initial={false}: on first load the hero runs its own CSS intro, so the
+    // page wrapper doesn't need to animate too.
+    <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={location.pathname}
         variants={pageVariants}
