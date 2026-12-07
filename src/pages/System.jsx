@@ -62,7 +62,10 @@ export default function System() {
     <main className="relative z-10 bg-[#030303] min-h-screen pt-40 pb-24 overflow-hidden text-white">
       
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] bg-violet-900/10 rounded-full blur-[150px] pointer-events-none z-0" />
+      <div
+        className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] rounded-full pointer-events-none z-0"
+        style={{ background: "radial-gradient(circle, rgba(76,29,149,0.18) 0%, transparent 65%)" }}
+      />
 
       {/* === Header Section === */}
       <section className="relative z-10 max-w-screen-xl mx-auto px-8 md:px-16 mb-20 text-center">
@@ -113,13 +116,21 @@ export default function System() {
         >
           <motion.div 
             style={{ rotateX, rotateY, willChange: "transform" }} 
-            className="relative w-full max-w-2xl drop-shadow-[0_20px_50px_rgba(139,92,246,0.3)] cursor-crosshair"
+            className="relative w-full max-w-2xl cursor-crosshair"
           >
+            {/* Static glow behind the model (replaces a per-frame drop-shadow filter) */}
+            <div
+              aria-hidden
+              className="absolute inset-[10%] rounded-full pointer-events-none"
+              style={{ background: "radial-gradient(circle, rgba(139,92,246,0.28) 0%, transparent 65%)" }}
+            />
             <motion.img 
               animate={{ y: [0, -15, 0] }}
               transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
               src="https://cdn.substance3d.com/v2/files/source/7739c706-88a0-462a-956e-d89e5e12b19a?width=1200&height=1200" 
-              alt="Aura Studio 3D Architecture" 
+              alt="Aura Studio 3D Architecture"
+              decoding="async"
+              fetchPriority="high"
               className="w-full h-auto object-contain scale-110 md:scale-125 mix-blend-screen"
               style={{ willChange: "transform" }}
             />

@@ -13,8 +13,8 @@ const PRODUCTS = [
     badge: "FLAGSHIP",
     badgeColor: "#8B5CF6",
     desc: "Planar magnetic flagship. 4Hz–80kHz.",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700&q=85",
-    imageAlt: "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=700&q=85",
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700&q=75&auto=format&fit=crop",
+    imageAlt: "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=700&q=75&auto=format&fit=crop",
     specs: ["PLANAR MAGNETIC", "50Ω", "354g"],
   },
   {
@@ -26,8 +26,8 @@ const PRODUCTS = [
     badge: "NEW",
     badgeColor: "#06B6D4",
     desc: "Beryllium-coated dynamic driver. Studio-tuned.",
-    image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=700&q=85",
-    imageAlt: "https://images.unsplash.com/photo-1487215078519-e21cc028cb29?w=700&q=85",
+    image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=700&q=75&auto=format&fit=crop",
+    imageAlt: "https://images.unsplash.com/photo-1487215078519-e21cc028cb29?w=700&q=75&auto=format&fit=crop",
     specs: ["DYNAMIC DRIVER", "32Ω", "298g"],
   },
   {
@@ -39,8 +39,8 @@ const PRODUCTS = [
     badge: null,
     badgeColor: null,
     desc: "Quad-BA + 1DD tribrid IEM architecture.",
-    image: "https://images.unsplash.com/photo-1728583938904-7124b3e1e428?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NDZ8fGluJTIwZWFyJTIwbW9uaXRvcnN8ZW58MHx8MHx8fDA%3D",
-    imageAlt: "https://images.unsplash.com/photo-1583492207597-5d89ceabb8e8?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    image: "https://images.unsplash.com/photo-1728583938904-7124b3e1e428?w=600&q=75&auto=format&fit=crop",
+    imageAlt: "https://images.unsplash.com/photo-1583492207597-5d89ceabb8e8?w=880&q=75&auto=format&fit=crop",
     specs: ["TRIBRID DRIVER", "8Ω", "6g/side"],
   },
   {
@@ -53,7 +53,7 @@ const PRODUCTS = [
     badgeColor: "#F59E0B",
     desc: "R-2R discrete ladder DAC. 32-bit/768kHz.",
     image: "https://media.istockphoto.com/id/1167588697/photo/black-dac-headphone-amplifier.webp?a=1&b=1&s=612x612&w=0&k=20&c=Drhj_eSrUh4TP40bd37BdzjSqmLqjKe2Ny084HSKiII=",
-    imageAlt: "https://images.unsplash.com/photo-1640756883978-e9b6ddc8f91f?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTAyfHxpbiUyMGVhciUyMG1vbml0b3JzfGVufDB8fDB8fHww",
+    imageAlt: "https://images.unsplash.com/photo-1640756883978-e9b6ddc8f91f?w=600&q=75&auto=format&fit=crop",
     specs: ["R-2R LADDER", "32bit/768kHz", "4W @ 32Ω"],
   },
   {
@@ -65,8 +65,8 @@ const PRODUCTS = [
     badge: null,
     badgeColor: null,
     desc: "Entry-level planar. No compromises.",
-    image: "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=7https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700&q=8500&q=85",
-    imageAlt: "https://plus.unsplash.com/premium_photo-1679513691641-9aedddc94f96?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTN8fGhlYWRwaG9uZXN8ZW58MHx8MHx8fDA%3D",
+    image: "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=700&q=75&auto=format&fit=crop",
+    imageAlt: "https://plus.unsplash.com/premium_photo-1679513691641-9aedddc94f96?w=600&q=75&auto=format&fit=crop",
     specs: ["PLANAR MAGNETIC", "50Ω", "380g"],
   },
   {
@@ -78,8 +78,8 @@ const PRODUCTS = [
     badge: "BESTSELLER",
     badgeColor: "#10B981",
     desc: "Single EST driver. Electrostatic clarity.",
-    image: "https://images.unsplash.com/photo-1589100957863-dbb9a6c7f7d8?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDEwfHx8ZW58MHx8fHx8",
-    imageAlt: "https://images.unsplash.com/photo-1610188068582-033d1821dca9?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTM0fHxpbiUyMGVhciUyMG1vbml0b3JzfGVufDB8fDB8fHww",
+    image: "https://images.unsplash.com/photo-1589100957863-dbb9a6c7f7d8?w=600&q=75&auto=format&fit=crop",
+    imageAlt: "https://images.unsplash.com/photo-1610188068582-033d1821dca9?w=600&q=75&auto=format&fit=crop",
     specs: ["ELECTROSTATIC", "14Ω", "5g/side"],
   },
 ];
@@ -115,9 +115,9 @@ function ProductCard({ product, index }) {
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+      initial={{ opacity: 0, y: 40 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 20 }}
       transition={{
         duration: 0.55,
         delay: index * 0.07,
@@ -134,6 +134,8 @@ function ProductCard({ product, index }) {
         <motion.img
           src={product.image}
           alt={product.name}
+          loading="lazy"
+          decoding="async"
           animate={{ opacity: hovered ? 0 : 1, scale: hovered ? 1.04 : 1 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="absolute inset-0 w-full h-full object-cover"
@@ -143,6 +145,8 @@ function ProductCard({ product, index }) {
         <motion.img
           src={product.imageAlt}
           alt={`${product.name} alternate view`}
+          loading="lazy"
+          decoding="async"
           animate={{ opacity: hovered ? 1 : 0, scale: hovered ? 1 : 1.04 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="absolute inset-0 w-full h-full object-cover"

@@ -53,14 +53,15 @@ function CartDrawer({ isOpen, onClose }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-40 bg-black/70"
           />
           <motion.aside
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 200 }}
-            className="fixed top-0 right-0 h-full w-[420px] z-50 glass-dark flex flex-col"
+            data-lenis-prevent
+            className="fixed top-0 right-0 h-full w-full max-w-[420px] z-50 glass-dark flex flex-col"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-8 border-b border-white/8">
@@ -107,7 +108,9 @@ function CartDrawer({ isOpen, onClose }) {
                     className="flex gap-4"
                   >
                     <div className="w-20 h-20 rounded-lg glass overflow-hidden flex-shrink-0">
-                      <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      {item.image && (
+                        <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-white/40 mb-1">
@@ -178,31 +181,28 @@ export default function Navbar() {
   const cartMagnetic = useMagnetic(0.5);
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 40);
+    let ticking = false;
+    const handler = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 40);
+        ticking = false;
+      });
+    };
+    handler();
     window.addEventListener("scroll", handler, { passive: true });
     return () => window.removeEventListener("scroll", handler);
   }, []);
 
   return (
     <>
-      <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed top-0 left-0 right-0 z-30 px-6 py-4"
+      <header
+        className="intro-drop fixed top-0 left-0 right-0 z-30 px-6 py-4"
+        style={{ "--d": "0.2s" }}
       >
-        <motion.nav
-          animate={{
-            backgroundColor: scrolled
-              ? "rgba(3,3,3,0.85)"
-              : "rgba(3,3,3,0)",
-            backdropFilter: scrolled ? "blur(32px) saturate(180%)" : "blur(0px)",
-            borderColor: scrolled
-              ? "rgba(255,255,255,0.08)"
-              : "rgba(255,255,255,0)",
-          }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          className="max-w-screen-xl mx-auto flex items-center justify-between rounded-2xl px-6 py-3 border"
+        <nav
+          className={`nav-shell ${scrolled ? "is-scrolled" : ""} max-w-screen-xl mx-auto flex items-center justify-between rounded-2xl px-6 py-3 border`}
         >
           {/* Wordmark */}
           <Link to="/" className="group flex flex-col leading-none">
@@ -278,8 +278,8 @@ export default function Navbar() {
               )}
             </AnimatePresence>
           </motion.button>
-        </motion.nav>
-      </motion.header>
+        </nav>
+      </header>
 
       <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </>

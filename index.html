@@ -1,13 +1,32 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <link rel="preload" href="https://prod.spline.design/Zk24XuAvgp-KmKE7/scene.splinecode" as="fetch" crossorigin="anonymous">
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#030303" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="AURA STUDIO: planar magnetic headphones engineered at the intersection of material science and psychoacoustics."
+    />
     <title>AURA STUDIO — Engineering the Void</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open connections early for the 3D scene, fonts and product imagery -->
+    <link rel="preconnect" href="https://prod.spline.design" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Start downloading the 3D scene in parallel with the JS bundle.
+         It is only parsed/rendered once the page is idle (see HeroScene.jsx). -->
+    <link
+      rel="preload"
+      href="https://prod.spline.design/Zk24XuAvgp-KmKE7/scene.splinecode"
+      as="fetch"
+      crossorigin="anonymous"
+    />
+
     <link
       href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap"
       rel="stylesheet"

@@ -1,7 +1,12 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
+:root {
+  /* Active "aura" colour, driven by the colour field on the home page */
+  --glow-rgb: 139, 92, 246;
+}
 
+/* Hide the Spline watermark */
 canvas + div,
 a[href*="spline.design"],
 .spline-watermark,
@@ -11,25 +16,49 @@ a[href*="spline.design"],
   pointer-events: none !important;
 }
 
-* {
+/* Only hide the native cursor where the custom one is actually running
+   (mouse/trackpad). Touch devices keep normal behaviour. */
+html.has-custom-cursor,
+html.has-custom-cursor * {
   cursor: none !important;
 }
 
 html {
   background-color: #030303;
   color: #fafafa;
-  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Lenis smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
 body {
   overflow-x: hidden;
 }
 
-/* Liquid Glass utility */
+::selection {
+  background: rgba(var(--glow-rgb), 0.45);
+  color: #fff;
+}
+
+/* Liquid Glass utility.
+   Blur radius trimmed from 24px to 14px: backdrop-filter cost grows with the
+   radius and these panels are everywhere. Visually almost identical on #030303. */
 .glass {
   background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
@@ -37,30 +66,281 @@ body {
 }
 
 .glass-dark {
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(32px) saturate(160%);
-  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  background: rgba(6, 6, 8, 0.72);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.04),
     0 32px 64px rgba(0, 0, 0, 0.8);
 }
 
+/* Same look as .glass without the backdrop blur, for cards that are fully
+   covered by an image (blurring what's behind them is wasted work). */
+.glass-flat {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Navbar glass, toggled by a class instead of animating backdrop-filter in JS */
+.nav-shell {
+  transition: background-color 0.4s ease, border-color 0.4s ease,
+    backdrop-filter 0.4s ease, -webkit-backdrop-filter 0.4s ease;
+  background-color: rgba(3, 3, 3, 0);
+  border-color: rgba(255, 255, 255, 0);
+}
+.nav-shell.is-scrolled {
+  background-color: rgba(3, 3, 3, 0.78);
+  border-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* Custom cursor. The outer element only moves (transform set by framer-motion);
+   the ::before pseudo-element does the scaling, so neither fights the other and
+   nothing animates width/height/box-shadow (which would repaint). */
+.cursor-ring,
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 9999;
+  pointer-events: none;
+  /* Own compositor layer; isolated so moving it never triggers layout/paint
+     anywhere else on the page. */
+  will-change: transform;
+  contain: layout style;
+  transform: translate3d(-100px, -100px, 0);
+}
+.cursor-ring::before,
+.cursor-dot::before {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease,
+    border-color 0.3s ease, background-color 0.3s ease;
+}
+.cursor-ring::before {
+  width: 32px;
+  height: 32px;
+  left: -16px;
+  top: -16px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  opacity: 0.35;
+}
+.cursor-ring.is-hover::before {
+  transform: scale(1.5);
+  border-color: rgba(var(--glow-rgb), 0.9);
+  background-color: rgba(var(--glow-rgb), 0.08);
+  opacity: 0.8;
+}
+.cursor-ring.is-down::before {
+  transform: scale(0.55);
+}
+.cursor-dot::before {
+  width: 6px;
+  height: 6px;
+  left: -3px;
+  top: -3px;
+  background: #fff;
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.35);
+}
+.cursor-dot.is-hover::before {
+  background: rgb(var(--glow-rgb));
+  transform: scale(1.3);
+}
+.cursor-ring.is-hidden::before,
+.cursor-dot.is-hidden::before {
+  opacity: 0;
+}
+
 /* Marquee */
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 
 .animate-marquee {
-  animation: marquee 28s linear infinite;
+  animation: marquee 32s linear infinite;
+  will-change: transform;
+}
+.marquee-wrap:hover .animate-marquee {
+  animation-play-state: paused;
+}
+.marquee-wrap {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
-/* Gradient orb */
+/* Ambient orbs: radial gradients instead of filter: blur(120px).
+   A blurred 700px fixed element is re-rasterised constantly; a gradient is free. */
 .orb {
   position: fixed;
   border-radius: 50%;
-  filter: blur(120px);
   pointer-events: none;
   z-index: 0;
+}
+
+/* ── Intro choreography ─────────────────────────────────────────────────────
+   Pure CSS transform/opacity keyframes. The browser runs these on the
+   compositor thread, so they keep moving even while the main thread is busy
+   (e.g. while the 3D scene is being built). */
+@keyframes intro-rise {
+  from { transform: translate3d(0, 110%, 0); }
+  to { transform: none; }
+}
+@keyframes intro-fade-up {
+  from { opacity: 0; transform: translate3d(0, 20px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes intro-drop {
+  from { opacity: 0; transform: translate3d(0, -80px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes intro-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.intro-rise,
+.intro-fade-up,
+.intro-drop,
+.intro-fade {
+  animation-duration: 1s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+  animation-delay: var(--d, 0s);
+}
+.intro-rise { animation-name: intro-rise; }
+.intro-fade-up { animation-name: intro-fade-up; animation-duration: 0.9s; }
+.intro-drop { animation-name: intro-drop; animation-duration: 0.8s; }
+.intro-fade { animation-name: intro-fade; animation-duration: 0.8s; }
+
+@keyframes scroll-cue {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 8px, 0); }
+}
+.scroll-cue { animation: scroll-cue 1.6s ease-in-out infinite; }
+
+/* ── Hero loader ───────────────────────────────────────────────────────────── */
+.hero-loading {
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-loading.is-done {
+  opacity: 0;
+  transform: scale(1.08);
+  pointer-events: none;
+}
+.hero-loader {
+  position: relative;
+  width: 180px;
+  height: 180px;
+}
+/* Expanding aura rings */
+.hero-loader span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--glow-rgb), 0.55);
+  animation: aura-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.hero-loader span:nth-child(2) { animation-delay: 0.8s; }
+.hero-loader span:nth-child(3) { animation-delay: 1.6s; }
+@keyframes aura-ring {
+  0% { transform: scale(0.3); opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+/* Breathing core */
+.hero-loader i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: rgb(var(--glow-rgb));
+  box-shadow: 0 0 24px 6px rgba(var(--glow-rgb), 0.55);
+  animation: aura-core 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes aura-core {
+  0%, 100% { transform: scale(0.8); opacity: 0.6; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+/* Progress hairline (scaleX is set from JS as bytes arrive) */
+.hero-loader-track {
+  width: 140px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.hero-loader-bar {
+  height: 100%;
+  background: linear-gradient(90deg, rgba(var(--glow-rgb), 0.3), rgb(var(--glow-rgb)));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s linear;
+}
+
+/* Spline reveal: fade + rise once the first frames have rendered */
+.hero-scene {
+  opacity: 0;
+  transform: translate3d(0, 60px, 0) scale(0.96);
+  transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-scene.is-ready {
+  opacity: 1;
+  transform: none;
+}
+
+/* Skip rendering work for sections that are far off-screen */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* Spotlight that follows the pointer on collection cards */
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--glow-rgb), 0.22),
+    transparent 60%
+  );
+  z-index: 1;
+}
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .hero-loader span,
+  .hero-loader i,
+  .scroll-cue {
+    animation: none;
+  }
+  .intro-rise,
+  .intro-fade-up,
+  .intro-drop,
+  .intro-fade {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+  .hero-scene {
+    transition: opacity 0.3s linear;
+    transform: none;
+  }
 }

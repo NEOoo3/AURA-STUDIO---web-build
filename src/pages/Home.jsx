@@ -1,10 +1,9 @@
-import { Suspense, lazy, useState, useRef } from "react";
-import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import { useEffect, useState, useRef } from "react";
+import { motion, useScroll, useTransform, useInView, animate } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useCart } from "../CartContext";
 import FadeIn from "./FadeIn";
-
-const Spline = lazy(() => import("@splinetool/react-spline"));
+import HeroScene from "../components/HeroScene";
 
 // === Helpers ===
 const GLOW_PRESETS = {
@@ -32,7 +31,7 @@ const CATEGORIES = [
     sublabel: "REFERENCE MONITORS",
     bg: "from-violet-950/60 to-violet-900/20",
     span: "col-span-2 row-span-2",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80",
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=75&auto=format&fit=crop",
     href: "/archive",
   },
   {
@@ -41,7 +40,7 @@ const CATEGORIES = [
     sublabel: "PRECISION IEM",
     bg: "from-blue-950/60 to-blue-900/20",
     span: "col-span-1 row-span-1",
-    image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&q=80",
+    image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&q=75&auto=format&fit=crop",
     href: "/archive",
   },
   {
@@ -50,7 +49,7 @@ const CATEGORIES = [
     sublabel: "CLOSED-BACK",
     bg: "from-cyan-950/60 to-cyan-900/20",
     span: "col-span-1 row-span-1",
-    image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&q=80",
+    image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&q=75&auto=format&fit=crop",
     href: "/archive",
   },
   {
@@ -59,7 +58,7 @@ const CATEGORIES = [
     sublabel: "DESKTOP STACK",
     bg: "from-rose-950/60 to-rose-900/20",
     span: "col-span-2 row-span-1",
-    image: "https://images.unsplash.com/photo-1589100957896-84589df16b9b?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    image: "https://images.unsplash.com/photo-1589100957896-84589df16b9b?w=880&q=75&auto=format&fit=crop",
     href: "/archive",
   },
 ];
@@ -69,96 +68,71 @@ function HeroSection({ glowColor }) {
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 600], [0, 120]);
   const opacity = useTransform(scrollY, [0, 400], [1, 0]);
-  const [isSplineLoaded, setIsSplineLoaded] = useState(false);
+  // The model sinks back and fades as you scroll (transform/opacity only: GPU-cheap)
+  const sceneScale = useTransform(scrollY, [0, 700], [1, 0.88]);
+  const sceneOpacity = useTransform(scrollY, [0, 700], [1, 0.25]);
 
   return (
     <section className="relative min-h-screen flex flex-col overflow-hidden bg-[#030303]">
-      <motion.div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] rounded-full blur-[120px] pointer-events-none z-0"
-        animate={{ backgroundColor: glowColor.color }}
-        transition={{ duration: 1.5, ease: "easeInOut" }}
-      />
+      {/* Glow field: stacked radial gradients cross-faded with opacity.
+          (The old version animated the colour of a 60vw element under blur(120px),
+          which forced a full-screen repaint every frame.) */}
+      <div className="absolute inset-0 pointer-events-none z-0" aria-hidden>
+        {Object.values(GLOW_PRESETS).map((p) => (
+          <div
+            key={p.label}
+            className="absolute inset-0 transition-opacity duration-[1400ms] ease-in-out"
+            style={{
+              opacity: p.label === glowColor.label ? 1 : 0,
+              background: `radial-gradient(circle at 50% 50%, rgba(${p.hex},0.55) 0%, rgba(${p.hex},0.18) 32%, transparent 62%)`,
+            }}
+          />
+        ))}
+      </div>
 
       <motion.div
         style={{ y, opacity }}
         className="absolute inset-0 flex flex-col justify-center items-center pb-24 px-8 md:px-16 w-full pointer-events-none z-10"
       >
         <div className="overflow-hidden flex flex-col items-center">
-          <motion.h1
-            className="font-display text-[clamp(80px,20vw,280px)] leading-[0.8] tracking-tighter text-white uppercase select-none text-center"
-            initial={{ y: 120 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          <h1
+            className="intro-rise font-display text-[clamp(80px,20vw,280px)] leading-[0.8] tracking-tighter text-white uppercase select-none text-center"
+            style={{ "--d": "0.2s" }}
           >
             <span className="block drop-shadow-2xl">ENGINEER</span>
             <span
               className="block"
               style={{
-                WebkitTextStroke: `2px rgba(255, 255, 255, 0.2)`,
+                WebkitTextStroke: "2px rgba(255, 255, 255, 0.2)",
                 color: "transparent",
               }}
             >
               THE VOID
             </span>
-          </motion.h1>
+          </h1>
         </div>
       </motion.div>
 
-      <div className="absolute inset-0 z-20 flex items-center justify-center overflow-hidden">
-        <motion.div 
-          initial={{ opacity: 0, y: 80, scale: 0.95 }}
-          animate={isSplineLoaded ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 80, scale: 0.95 }}
-          transition={{ 
-            duration: 1.2, 
-            ease: [0.16, 1, 0.3, 1],
-            delay: 0.3 
-          }}
-          style={{ willChange: "transform, opacity" }}
-          className="w-[220vw] h-[220vh] flex items-center justify-center pointer-events-none"
-        >
-          <Suspense
-            fallback={
-              <div className="w-full h-full flex items-center justify-center">
-                <motion.div
-                  animate={{ opacity: [0.3, 0.7, 0.3] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/20"
-                >
-                  LOADING SPATIAL ENGINE...
-                </motion.div>
-              </div>
-            }
-          >
-            <div className="w-full h-full pointer-events-auto">
-              <Spline
-                scene="https://prod.spline.design/Zk24XuAvgp-KmKE7/scene.splinecode"
-                onLoad={() => setIsSplineLoaded(true)}
-                style={{ 
-                  width: "100%", 
-                  height: "100%", 
-                  backgroundColor: "transparent",
-                  opacity: isSplineLoaded ? 1 : 0,
-                  transition: "opacity 1.5s ease-in-out"
-                }}
-              />
-            </div>
-          </Suspense>
-        </motion.div>
+      <motion.div
+        style={{ scale: sceneScale, opacity: sceneOpacity }}
+        className="absolute inset-0 z-20 overflow-hidden"
+      >
+        <HeroScene />
         <div className="absolute inset-0 bg-gradient-to-b from-[#030303]/40 via-transparent to-[#030303]/80 pointer-events-none" />
-      </div>
+      </motion.div>
 
       <div className="relative z-30 flex flex-col justify-between min-h-screen pb-12 pt-32 px-8 md:px-16 max-w-screen-xl mx-auto w-full pointer-events-none">
-        <FadeIn delay={0.6} direction="left">
+        <div className="intro-fade-up" style={{ "--d": "0.6s" }}>
           <div className="flex items-center gap-4">
             <div className="w-8 h-px bg-violet-500" />
             <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40">
               AURA STUDIO NOVA PRO
             </span>
           </div>
-        </FadeIn>
+        </div>
 
-        <FadeIn delay={0.9} direction="up">
-          <div className="flex flex-col md:flex-row md:items-end gap-6 mt-auto pointer-events-auto">
+        <div className="intro-fade-up mt-auto" style={{ "--d": "0.9s" }}>
+          <div className="flex flex-col md:flex-row md:items-end gap-6 pointer-events-auto">
             <p className="font-sans text-sm text-white/60 max-w-xs leading-relaxed font-light drop-shadow-md">
               Transducers engineered at the intersection of aerospace grade material science
               and psychoacoustic research. For those who hear the difference.
@@ -191,24 +165,19 @@ function HeroSection({ glowColor }) {
               </Link>
             </div>
           </div>
-        </FadeIn>
+        </div>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-3 pointer-events-none"
+      {/* Hidden on phones, where it sat on top of the CTA */}
+      <div
+        className="intro-fade absolute bottom-8 left-1/2 -translate-x-1/2 z-30 hidden md:flex flex-col items-center gap-3 pointer-events-none"
+        style={{ "--d": "1.5s" }}
       >
         <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/20">
           SCROLL
         </span>
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          className="w-px h-10 bg-gradient-to-b from-white/20 to-transparent"
-        />
-      </motion.div>
+        <div className="scroll-cue w-px h-10 bg-gradient-to-b from-white/20 to-transparent" />
+      </div>
     </section>
   );
 }
@@ -277,7 +246,7 @@ function GlowPanel({ current, onChange }) {
 function MarqueeSection({ glowColor }) {
   const track = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
   return (
-    <div className="relative overflow-hidden py-6 border-y border-white/6 my-8">
+    <div className="marquee-wrap relative overflow-hidden py-6 border-y border-white/6 my-8">
       <div
         className="absolute inset-0 opacity-5"
         style={{ background: `linear-gradient(90deg, transparent, rgba(${glowColor.hex},0.4), transparent)` }}
@@ -296,10 +265,17 @@ function MarqueeSection({ glowColor }) {
   );
 }
 
+// Spotlight position is written to CSS variables: no React re-render on move.
+function trackSpotlight(e) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
+
 // === Section: Category Bento ===
 function CategoryBento() {
   return (
-    <section className="max-w-screen-xl mx-auto px-8 md:px-16 py-24">
+    <section className="cv-auto max-w-screen-xl mx-auto px-8 md:px-16 py-24">
       <FadeIn delay={0} direction="up">
         <div className="mb-12">
           <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/30 mb-3">
@@ -311,7 +287,7 @@ function CategoryBento() {
         </div>
       </FadeIn>
 
-      <div className="grid grid-cols-3 grid-rows-3 gap-3 h-[640px]">
+      <div className="grid grid-cols-2 md:grid-cols-3 grid-rows-3 gap-3 h-[560px] md:h-[640px]">
         {CATEGORIES.map((cat, i) => (
           <motion.div
             key={cat.id}
@@ -319,14 +295,17 @@ function CategoryBento() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.5, delay: i * 0.08 }}
-            className={`${cat.span} relative overflow-hidden rounded-2xl group glass cursor-pointer`}
+            onPointerMove={trackSpotlight}
+            className={`${cat.span} spotlight relative overflow-hidden rounded-2xl group glass-flat cursor-pointer`}
           >
-            <Link to={cat.href} className="absolute inset-0 z-10" />
+            <Link to={cat.href} aria-label={cat.label} className="absolute inset-0 z-10" />
             <div className="absolute inset-0 overflow-hidden">
-              <motion.img
+              <img
                 src={cat.image}
                 alt={cat.label}
-                className="w-full h-full object-cover opacity-40 group-hover:opacity-60 group-hover:scale-105 transition-all duration-700"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover opacity-40 group-hover:opacity-60 group-hover:scale-105 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
               />
             </div>
             <div className={`absolute inset-0 bg-gradient-to-br ${cat.bg}`} />
@@ -386,11 +365,11 @@ function FeaturedSection({ glowColor }) {
       ["WEIGHT", "354g"],
       ["FINISH", "MATTE CARBON"],
     ],
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=90",
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=75&auto=format&fit=crop",
   };
 
   return (
-    <section ref={ref} className="max-w-screen-xl mx-auto px-8 md:px-16 py-24 overflow-hidden">
+    <section ref={ref} className="cv-auto max-w-screen-xl mx-auto px-8 md:px-16 py-24 overflow-hidden">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
         
         <FadeIn delay={0} direction="left">
@@ -399,6 +378,8 @@ function FeaturedSection({ glowColor }) {
               <img
                 src={FEATURED.image}
                 alt={FEATURED.name}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div
@@ -468,7 +449,7 @@ function FeaturedSection({ glowColor }) {
               <button
                 data-cursor-hover
                 onClick={() => {
-                  dispatch({ type: "ADD", item: { id: FEATURED.id, name: FEATURED.name, price: FEATURED.price } });
+                  dispatch({ type: "ADD", item: { id: FEATURED.id, name: FEATURED.name, category: FEATURED.category, price: FEATURED.price, image: FEATURED.image } });
                 }}
                 className="flex-1 group relative overflow-hidden rounded-full py-4 px-8 font-mono text-[11px] tracking-[0.2em] uppercase text-[#030303] font-bold bg-white hover:bg-violet-100 transition-colors duration-300"
                 style={{
@@ -506,20 +487,46 @@ const METRICS = [
   { value: "36", unit: "mo", label: "ENGINEERING LEAD TIME" },
 ];
 
+// Counts up once when it scrolls into view. Writes textContent directly so the
+// animation never re-renders React.
+function CountUp({ value, className, style }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const decimals = (value.split(".")[1] || "").length;
+  const target = parseFloat(value);
+
+  useEffect(() => {
+    if (!inView || !ref.current) return;
+    const controls = animate(0, target, {
+      duration: 1.6,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (v) => {
+        if (ref.current) ref.current.textContent = v.toFixed(decimals);
+      },
+    });
+    return () => controls.stop();
+  }, [inView, target, decimals]);
+
+  return (
+    <span ref={ref} className={className} style={style}>
+      {(0).toFixed(decimals)}
+    </span>
+  );
+}
+
 function MetricsStrip({ glowColor }) {
   return (
-    <section className="max-w-screen-xl mx-auto px-8 md:px-16 py-16 border-y border-white/6">
+    <section className="cv-auto max-w-screen-xl mx-auto px-8 md:px-16 py-16 border-y border-white/6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
         {METRICS.map((m, i) => (
           <FadeIn key={m.label} delay={i * 0.1} direction="up">
             <div className="flex flex-col">
               <div className="flex items-end gap-1 mb-2">
-                <span
-                  className="font-display text-[clamp(40px,5vw,72px)] leading-none tracking-tighter"
+                <CountUp
+                  value={m.value}
+                  className="font-display text-[clamp(40px,5vw,72px)] leading-none tracking-tighter tabular-nums transition-colors duration-700"
                   style={{ color: glowColor.color }}
-                >
-                  {m.value}
-                </span>
+                />
                 <span className="font-display text-2xl tracking-tighter text-white/40 mb-1">
                   {m.unit}
                 </span>
@@ -539,6 +546,12 @@ function MetricsStrip({ glowColor }) {
 export default function Home() {
   const [glowColor, setGlowColor] = useState(GLOW_PRESETS.VIOLET);
 
+  // Share the active aura colour with the rest of the site (cursor, scroll bar,
+  // selection, spotlights) through a CSS variable.
+  useEffect(() => {
+    document.documentElement.style.setProperty("--glow-rgb", glowColor.hex);
+  }, [glowColor]);
+
   return (
     <main className="relative z-10 min-h-screen bg-[#030303]">
       <HeroSection glowColor={glowColor} />
@@ -548,7 +561,7 @@ export default function Home() {
       <MetricsStrip glowColor={glowColor} />
       <FeaturedSection glowColor={glowColor} />
 
-      <footer className="max-w-screen-xl mx-auto px-8 md:px-16 py-16 mt-16 border-t border-white/6">
+      <footer className="cv-auto max-w-screen-xl mx-auto px-8 md:px-16 py-16 mt-16 border-t border-white/6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <p className="font-display text-4xl tracking-tighter text-white">AURA STUDIO</p>
